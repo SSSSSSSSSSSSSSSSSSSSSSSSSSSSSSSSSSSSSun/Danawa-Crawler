@@ -24,8 +24,10 @@ def parse_product_rows(source):
             price = re.sub(r'[^0-9]', '', price_nodes[0].text_content()) if price_nodes else ''
             if not code.isdigit() or not price or int(price) <= 0:
                 continue
-            # Variant label and optional per-unit price occupy the first column.
-            labels = offer.xpath('./div/div[1]/span[contains(concat(" ", normalize-space(@class), " "), " truncate ")]')
+            # Danawa renders some option labels in a button (e.g. CPU
+            # warranty/import types) and others as a truncated span (e.g. RAM
+            # capacity). Read only those label locations, excluding rank badges.
+            labels = offer.xpath('./div/div[1]/button/span | ./div/div[1]/span[contains(concat(" ", normalize-space(@class), " "), " truncate ")]')
             parts = [node.text_content().strip() for node in labels if node.text_content().strip()]
             units = offer.xpath('./div/div[1]/a')
             unit = units[0].text_content().strip() if units else ''
